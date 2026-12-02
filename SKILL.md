@@ -9,7 +9,7 @@ description: >
   用户说「做一条抖音 vibe 视频」「vibe 知识大赏那种片子」「用代码做个燃的/悲壮的短片」「人物志短片」「历史短片」
   「不要用 AI 生图生视频，全部代码画」「帮我做一条带配音的竖屏短片」「给我出封面和文案」，
   或者给了一个题目、一段历史、一份文案要变成立即能发的竖屏视频时用。
-  只做 16:9 无旁白知识科普片的用 vibe-knowledge-film；要 Remotion/HyperFrames 工程的用 xilo-opus-video。
+  要 16:9 无旁白知识科普片的用 vibe-knowledge-film；要 Remotion/HyperFrames 工程的用 xilo-opus-video。
 ---
 
 # Vibe 短片
