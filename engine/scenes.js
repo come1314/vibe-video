@@ -252,25 +252,39 @@ function quote(fr, t, sc, env) {
   const size = sc.size || Math.round(S.type.quote * 1.12);
   const D = Dof(T) * 1.15;
   if (vert) {
-    /* 竖排：从右往左，字距紧，落款在下、印章在最下 */
-    const cs = Array.from(sc.text), n = cs.length;
+    /* 竖排：从右往左。换列优先落在标点上——"不饮/酒"这种断法一眼就露怯 */
+    const cs = Array.from(sc.text);
     const lh = size * 1.30, top = L.H * .215, x0 = L.W - L.margin - size * .8;
-    let col = 0, row = 0, maxRows = Math.floor((L.H * .48) / lh);
-    cs.forEach((ch, i) => {
-      if (ch === '\n' || row >= maxRows) { col++; row = 0; if (ch === '\n') return; }
-      const k = ss(lt, .12 + i * D, .12 + i * D + .4);
-      const xx = x0 - col * size * 1.85, yy = top + row * lh;
-      fr.text(ch, xx, yy, { font: f.quote, size, color: S.pal.ink, a: k, blur: (1 - k) * 3 });
-      row++;
+    const maxRows = Math.floor((L.H * .48) / lh);
+    const PUNCT = '，。；、！？：,;:!?';
+    const cols = []; let line = [];
+    for (const ch of cs) {
+      if (ch === '\n') { cols.push(line); line = []; continue; }
+      line.push(ch);
+      const nearEnd = line.length >= maxRows - 3;
+      if (line.length >= maxRows || (nearEnd && PUNCT.includes(ch))) { cols.push(line); line = []; }
+    }
+    if (line.length) cols.push(line);
+    /* 只剩标点的尾巴并回上一列，别让一个句号独占一列 */
+    const onlyPunct = arr => arr.every(c => PUNCT.includes(c));
+    while (cols.length > 1 && onlyPunct(cols[cols.length - 1])) cols[cols.length - 2] = cols[cols.length - 2].concat(cols.pop());
+    let idx = 0;
+    cols.forEach((col, ci) => {
+      col.forEach((ch, ri) => {
+        const i = idx++;
+        const k = ss(lt, .12 + i * D, .12 + i * D + .4);
+        fr.text(ch, x0 - ci * size * 1.85, top + ri * lh, { font: f.quote, size, color: S.pal.ink, a: k, blur: (1 - k) * 3 });
+      });
     });
     /* 落款压在最左一列的末尾（传统位置），印章在落款下面 */
-    const bx = x0 - Math.min(col, 9) * size * 1.85;
-    const by = top + row * lh + size * .95;
+    const last = cols[cols.length - 1] || [];
+    const bx = x0 - Math.min(cols.length - 1, 9) * size * 1.85;
+    const by = Math.min(top + last.length * lh + size * .55, L.subY - size * 3.1);
     if (sc.by) {
-      const k = ss(lt, .12 + n * D, .12 + n * D + .5);
+      const k = ss(lt, .12 + cs.length * D, .12 + cs.length * D + .5);
       fr.text(sc.by, bx, by, { font: f.sub, size: size * .58, color: S.pal.dim, a: k, align: 'c', track: 3 });
       if (sc.src) fr.text(sc.src, bx, by + size * .72, { font: f.sub, size: size * .34, color: S.pal.mute, a: k * .9, align: 'c' });
-      seal(fr, bx, by + size * 2.1, size * .32, sc.sealText || ['史', '鉴'], k, {});
+      seal(fr, bx, by + size * 2.05, size * .32, sc.sealText || ['史', '鉴'], k, {});
     }
     return;
   }
