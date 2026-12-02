@@ -1,0 +1,26 @@
+# 渲染产物：能重渲，不进仓库
+examples/*/renders/
+examples/*/out/*.mp4
+examples/*/audio/*.wav
+examples/*/audio/*.mp3
+examples/*/review/s_*.png
+examples/*/review/_*.jpg
+examples/*/covers/_c_*.png
+*/renders/
+*/out/*.mp4
+*/covers/_c_*.png
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 临时
+*.log
+*.tmp

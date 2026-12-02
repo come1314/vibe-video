@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><title>cover</title>
+<style>
+@font-face{font-family:"VV Serif";src:url("/engine/fonts/NotoSerifSC-VF.ttf");font-weight:200 900}
+@font-face{font-family:"VV Sans"; src:url("/engine/fonts/NotoSansSC-VF.ttf"); font-weight:100 900}
+@font-face{font-family:"VV Latin";src:url("/engine/fonts/CormorantGaramond.ttf");font-weight:300 700}
+@font-face{font-family:"VV Latin";src:url("/engine/fonts/CormorantGaramond-Italic.ttf");font-weight:300 700;font-style:italic}
+@font-face{font-family:"VV Lora"; src:url("/engine/fonts/Lora.ttf");font-weight:400 700}
+@font-face{font-family:"VV Mono"; src:url("/engine/fonts/JetBrainsMono.ttf");font-weight:100 800}
+@font-face{font-family:"VV Type"; src:url("/engine/fonts/CourierPrime-Regular.ttf")}
+html,body{margin:0;background:#000;overflow:hidden}
+canvas{display:block}
+</style></head>
+<body><canvas id="stage"></canvas>
+<script src="/engine/stage.js"></script>
+<script src="/engine/styles.js"></script>
+<script src="/engine/cover.js"></script>
+<script>
+/* 参数从 query 里的 d（base64 JSON）来，字体就绪后开画 */
+const q = new URLSearchParams(location.search);
+const b64 = q.get('d').replace(/-/g, '+').replace(/_/g, '/');
+const spec = JSON.parse(decodeURIComponent(escape(atob(b64))));
+const W = +q.get('w') || 1080, H = +q.get('h') || 1440;
+document.fonts.ready.then(() => {
+  const fams = ['VV Serif', 'VV Sans', 'VV Latin', 'VV Mono'];
+  Promise.all(fams.map(f => document.fonts.load(`700 40px "${f}"`, '运A1国0'))).then(() => VV.cover(spec, W, H));
+});
+</script>
+</body></html>

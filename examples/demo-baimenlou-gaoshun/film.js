@@ -1,0 +1,1 @@
+VV.load('spec.json');
